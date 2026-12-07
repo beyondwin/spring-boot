@@ -18,6 +18,7 @@ import org.springframework.boot.actuate.security.AuthenticationAuditListener;
 import org.springframework.boot.actuate.security.AuthorizationAuditListener;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.boot.testsupport.classpath.ClassPathExclusions;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dave Syer
  * @author Vedran Pavic
  * @author Madhura Bhave
+ * @author WooSeung Kim
  */
 class AuditAutoConfigurationTests {
 
@@ -50,6 +52,13 @@ class AuditAutoConfigurationTests {
 			assertThat(context.getBean(AuthenticationAuditListener.class)).isNotNull();
 			assertThat(context.getBean(AuthorizationAuditListener.class)).isNotNull();
 		});
+	}
+
+	@Test
+	@ClassPathExclusions("spring-security-*")
+	void auditListenerIsConfiguredWithoutSpringSecurity() {
+		this.contextRunner.withUserConfiguration(CustomAuditEventRepositoryConfiguration.class)
+			.run((context) -> assertThat(context).hasSingleBean(AuditListener.class));
 	}
 
 	@Test

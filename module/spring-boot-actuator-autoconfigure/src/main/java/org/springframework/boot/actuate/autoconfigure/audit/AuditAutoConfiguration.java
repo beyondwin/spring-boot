@@ -17,14 +17,17 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 /**
  * {@link EnableAutoConfiguration Auto-configuration} for {@link AuditEvent}s.
  *
  * @author Dave Syer
  * @author Vedran Pavic
+ * @author WooSeung Kim
  * @since 2.0.0
  */
 @AutoConfiguration
@@ -38,16 +41,28 @@ public final class AuditAutoConfiguration {
 		return new AuditListener(auditEventRepository);
 	}
 
-	@Bean
-	@ConditionalOnMissingBean(AbstractAuthenticationAuditListener.class)
-	AuthenticationAuditListener authenticationAuditListener() {
-		return new AuthenticationAuditListener();
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnClass(name = "org.springframework.security.authentication.event.AbstractAuthenticationEvent")
+	static class AuthenticationAuditConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(AbstractAuthenticationAuditListener.class)
+		AuthenticationAuditListener authenticationAuditListener() {
+			return new AuthenticationAuditListener();
+		}
+
 	}
 
-	@Bean
-	@ConditionalOnMissingBean(AbstractAuthorizationAuditListener.class)
-	AuthorizationAuditListener authorizationAuditListener() {
-		return new AuthorizationAuditListener();
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnClass(name = "org.springframework.security.authorization.event.AuthorizationEvent")
+	static class AuthorizationAuditConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(AbstractAuthorizationAuditListener.class)
+		AuthorizationAuditListener authorizationAuditListener() {
+			return new AuthorizationAuditListener();
+		}
+
 	}
 
 }
